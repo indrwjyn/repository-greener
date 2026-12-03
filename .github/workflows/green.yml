@@ -1,8 +1,9 @@
-name: Greener and Greener
+name: Greener and Greener - Intensive
 
 on:
   schedule:
-    - cron: "0 9 * * *"  # jam 09:00 WIB setiap hari (cron lokal GitHub Actions = UTC, atur sesuai kebutuhan)
+    # Berjalan beberapa kali sehari agar ijonya tebal
+    - cron: "0 0,6,12,18 * * *"
   workflow_dispatch:
 
 jobs:
@@ -20,13 +21,21 @@ jobs:
           git config user.name "indrwjyn"
           git config user.email "141660537+indrwjyn@users.noreply.github.com"
 
-      - name: Create daily contribution file
+      - name: Generate multiple commits for thick green graph
         run: |
-          echo "$(date -I) - Semangat kontribusi tiap hari!" >> green.log
-          echo "Last updated: $(date -I)" > README.md
+          # Buat beberapa commit dalam sekali jalan (random 1-4 commit)
+          COMMITS=$(( ( RANDOM % 4 ) + 1 ))
+          echo "Generating $COMMITS commits today..."
 
-      - name: Commit and push
+          for ((i=1; i<=COMMITS; i++)); do
+            TIMESTAMP=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
+            echo "Auto commit #$i at $TIMESTAMP" >> green.log
+            echo "Update count: $i - $TIMESTAMP" > README.md
+
+            git add green.log README.md
+            git commit -m "chore(auto): contribution boost #$i ($TIMESTAMP)"
+          done
+
+      - name: Push changes
         run: |
-          git add green.log README.md
-          git commit -m "chore: daily green contribution $(date -I)"
           git push
