@@ -1,0 +1,32 @@
+name: Greener and Greener
+
+on:
+  schedule:
+    - cron: "0 9 * * *"  # jam 09:00 WIB setiap hari (cron lokal GitHub Actions = UTC, atur sesuai kebutuhan)
+  workflow_dispatch:
+
+jobs:
+  green:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set Git identity
+        run: |
+          git config user.name "indrwjyn"
+          git config user.email "141660537+indrwjyn@users.noreply.github.com"
+
+      - name: Create daily contribution file
+        run: |
+          echo "$(date -I) - Semangat kontribusi tiap hari!" >> green.log
+          echo "Last updated: $(date -I)" > README.md
+
+      - name: Commit and push
+        run: |
+          git add green.log README.md
+          git commit -m "chore: daily green contribution $(date -I)"
+          git push
