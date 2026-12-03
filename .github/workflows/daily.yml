@@ -1,0 +1,21 @@
+name: daily-activity
+
+on:
+  schedule:
+    - cron: "17 13 * * *"   # 13:17 UTC = 20:17 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buat commit harian
+        env:
+          GIT_NAME: ${{ vars.GIT_NAME }}
+          GIT_EMAIL: ${{ vars.GIT_EMAIL }}
+        run: |
+          ./green.sh --days 1 --name "$GIT_NAME" --email "$GIT_EMAIL" --push
